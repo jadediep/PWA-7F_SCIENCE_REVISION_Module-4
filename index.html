@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quest for the Knowledge Treasure — Grade 7F Science (Module 4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ocean-deep: #071b2e;
+      --ocean-mid: #0d3254;
+      --gold-primary: #fbbf24;
+      --gold-dark: #b45309;
+      --parchment-bg: #fdf6e3;
+      --parchment-border: #d4a359;
+      --ink-dark: #2c1e12;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #040e18;
+      font-family: 'Nunito', sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-pirate {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* 16:9 Widescreen Responsive Stage */
+    #game-stage {
+      width: 100vw;
+      height: 100vh;
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #124873 0%, #092642 55%, #041322 100%);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+    }
+
+    @media (max-width: 768px) {
+      #game-stage {
+        max-width: 100vw;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    /* Animated Ocean Waves & Grid */
+    .ocean-waves {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(251, 191, 36, 0.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      background-position: 0 0, 24px 24px;
+      animation: oceanDrift 28s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes oceanDrift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(48px, 48px); }
+    }
+
+    /* Isometric 3D Map Island Styling */
+    .map-perspective {
+      perspective: 1100px;
+    }
+
+    .island-node {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+      cursor: pointer;
+    }
+
+    .island-node:hover:not(.locked) {
+      transform: translateY(-8px) scale(1.06);
+      filter: drop-shadow(0 14px 22px rgba(251, 191, 36, 0.45));
+    }
+
+    .island-node.locked {
+      filter: grayscale(0.85) brightness(0.6);
+      cursor: not-allowed;
+    }
+
+    .island-float {
+      animation: islandBob 3.8s ease-in-out infinite;
+    }
+
+    @keyframes islandBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Pirate Ship Smooth Navigation */
+    #ship-avatar {
+      transition: left 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      pointer-events: none;
+      z-index: 25;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,0.65));
+    }
+
+    .ship-rock {
+      animation: shipRock 2.4s ease-in-out infinite;
+    }
+
+    @keyframes shipRock {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-4px); }
+    }
+
+    /* Parchment Modal Card */
+    .parchment-panel {
+      background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+      color: var(--ink-dark);
+      border: 4px solid #b45309;
+      box-shadow:
+        inset 0 0 28px rgba(180, 83, 9, 0.22),
+        0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Nautical Game Buttons */
+    .btn-gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);
+      color: #271505;
+      border: 2px solid #fef08a;
+      box-shadow: 0 4px 0 #92400e, 0 8px 16px rgba(0,0,0,0.35);
+      transition: all 0.15s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #92400e;
+    }
+    .btn-gold:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-ocean {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 60%, #075985 100%);
+      color: #ffffff;
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 4px 0 #0c4a6e, 0 8px 16px rgba(0,0,0,0.35);
+      transition: all 0.15s ease;
+    }
+    .btn-ocean:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .btn-ocean:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0c4a6e;
+    }
+
+    /* Custom Scrollbar for Challenge Content */
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(180, 83, 9, 0.12);
+      border-radius: 99px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(180, 83, 9, 0.45);
+      border-radius: 99px;
+    }
+
+    /* Confetti / Sparkle Animation */
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-stage">
+  <!-- Ambient Ocean Canvas & Animated Particles -->
+  <canvas id="ocean-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+  <div class="ocean-waves"></div>
+
+  <!-- ==================== SCREEN 1: TITLE & MODE SELECTION ==================== -->
+  <div id="screen-intro" class="absolute inset-0 z-40 flex flex-col items-center justify-between p-6 md:p-10 bg-gradient-to-b from-slate-950/70 via-sky-950/60 to-slate-950/85 backdrop-blur-sm">
+    <!-- Top Utility Bar -->
+    <div class="w-full flex items-center justify-between">
+      <div class="flex items-center gap-2.5 bg-slate-900/80 border border-amber-400/40 px-4 py-1.5 rounded-full">
+        <span class="text-amber-400 text-lg">🧭</span>
+        <span class="text-xs md:text-sm font-extrabold tracking-wider uppercase text-amber-200">Grade 7F Science • End-of-Semester 1 Review</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleMute()" id="intro-mute-btn" class="px-3.5 py-1.5 rounded-full bg-slate-900/80 border border-sky-400/40 text-sky-200 text-xs md:text-sm font-bold hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span>🔊</span><span>Sound ON</span>
+        </button>
+        <button onclick="downloadOfflineGame()" class="px-3.5 py-1.5 rounded-full bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-xs md:text-sm font-bold hover:bg-emerald-800 transition flex items-center gap-1.5" title="Save standalone HTML file to play offline">
+          <span>💾</span><span>Download Offline HTML</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Hero Title -->
+    <div class="text-center max-w-4xl mx-auto my-auto animate-pop">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs md:text-sm font-extrabold uppercase tracking-widest mb-3">
+        <span>⚓ Module 4: Forces • Friction • Simple Machines • Flight • Magnetism</span>
+      </div>
+      <h1 class="font-pirate text-3xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600 drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)] leading-tight">
+        🏴‍☠️ QUEST FOR THE<br/>KNOWLEDGE TREASURE
+      </h1>
+      <p class="mt-3 text-sky-100/90 text-sm md:text-lg max-w-2xl mx-auto font-medium">
+        Chart your ship across <strong>6 Science Islands</strong>, master every Module 4 challenge—from Force Diagrams and Levers to Flight & Electromagnets—and unlock the Golden Treasure Vault!
+      </p>
+
+      <!-- Mode Selection Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-7 max-w-3xl mx-auto">
+        <!-- Student Solo Mode -->
+        <button onclick="startGame('student')" class="group text-left p-5 rounded-2xl bg-gradient-to-br from-sky-900/90 to-slate-900/95 border-2 border-sky-400/60 hover:border-amber-400 transition-all shadow-xl hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">🧑‍🎓</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/30 text-sky-200 border border-sky-400/40">SELF-PACED</span>
+          </div>
+          <h2 class="font-pirate text-xl font-extrabold text-amber-300 group-hover:text-amber-200">Student Solo Expedition</h2>
+          <p class="text-xs md:text-sm text-sky-100/80 mt-1">
+            Sail island-by-island, earn Gold Coins & XP, buy pirate power-ups, collect all 6 Science Badges, and unlock the final treasure chest.
+          </p>
+        </button>
+
+        <!-- Teacher TV Mode -->
+        <button onclick="startGame('teacher')" class="group text-left p-5 rounded-2xl bg-gradient-to-br from-amber-950/90 to-slate-900/95 border-2 border-amber-400/70 hover:border-amber-300 transition-all shadow-xl hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-3xl">📺</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/30 text-amber-200 border border-amber-400/40">CLASSROOM TV</span>
+          </div>
+          <h2 class="font-pirate text-xl font-extrabold text-amber-300 group-hover:text-amber-200">Teacher TV Arena Mode</h2>
+          <p class="text-xs md:text-sm text-amber-100/80 mt-1">
+            Big-screen classroom projection! All 6 islands unlocked, 4 Pirate Crew Scoreboards, countdown timer, and instant Answer & Explanation reveal.
+          </p>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Syllabus Coverage Strip -->
+    <div class="w-full flex flex-wrap items-center justify-center gap-2 md:gap-4 text-xs text-sky-200/80">
+      <span class="bg-slate-900/70 px-3 py-1 rounded-full border border-slate-700">✅ 100% Aligned with Module 4 Review</span>
+      <span class="bg-slate-900/70 px-3 py-1 rounded-full border border-slate-700">🎯 6 Interactive Question Types</span>
+      <span class="bg-slate-900/70 px-3 py-1 rounded-full border border-slate-700">💡 Step-by-Step Explanations & Hints</span>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 2: MAIN ADVENTURE WORLD MAP ==================== -->
+  <div id="screen-map" class="hidden absolute inset-0 flex flex-col justify-between p-3 md:p-5">
+    <!-- Top HUD Bar -->
+    <header class="relative z-30 flex flex-wrap items-center justify-between gap-2 bg-slate-950/85 border border-amber-400/40 rounded-2xl px-3.5 py-2 backdrop-blur-md shadow-lg">
+      <!-- Left: Title & Mode Pill -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="returnToMenu()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 text-xs font-bold transition" title="Back to Mode Selection">
+          🏠 Menu
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-pirate text-sm md:text-lg font-black text-amber-300 tracking-wide">QUEST FOR THE KNOWLEDGE TREASURE</h1>
+            <span id="hud-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] md:text-xs font-extrabold uppercase bg-sky-600/40 text-sky-200 border border-sky-400/40">Student Mode</span>
+          </div>
+          <p class="text-[11px] text-sky-200/75 hidden sm:block">Click an unlocked island to sail there and conquer its Module 4 challenges!</p>
+        </div>
+      </div>
+
+      <!-- Center / Right: Stats (Student) OR Crew Scores (Teacher) -->
+      <div id="hud-student-stats" class="flex items-center gap-2 md:gap-3">
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-amber-500/40 px-3 py-1 rounded-xl">
+          <span class="text-base">🪙</span>
+          <div>
+            <div class="text-[10px] text-amber-300/70 uppercase font-bold leading-none">Gold</div>
+            <div id="stat-coins" class="text-sm font-black text-amber-300 leading-tight">100</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-sky-500/40 px-3 py-1 rounded-xl">
+          <span class="text-base">⭐</span>
+          <div>
+            <div class="text-[10px] text-sky-300/70 uppercase font-bold leading-none">XP Score</div>
+            <div id="stat-xp" class="text-sm font-black text-sky-300 leading-tight">0</div>
+          </div>
+        </div>
+        <button onclick="openShopModal()" class="btn-gold px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+          <span>🎒</span><span>Shop & Badges (<span id="stat-badges-count">0</span>/6)</span>
+        </button>
+      </div>
+
+      <!-- Teacher TV Team Scoreboard HUD -->
+      <div id="hud-teacher-stats" class="hidden flex items-center gap-1.5 md:gap-2">
+        <div id="team-score-cards" class="flex items-center gap-1.5"></div>
+        <button onclick="openShopModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold hover:bg-amber-500/30">
+          🏆 Badges
+        </button>
+      </div>
+
+      <!-- Utility Controls -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleMute()" id="map-mute-btn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm" title="Toggle Sound">🔊</button>
+        <button onclick="downloadOfflineGame()" class="p-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-500/40 text-sm" title="Download Offline HTML">💾</button>
+      </div>
+    </header>
+
+    <!-- Center 3D Adventure Map Canvas Area -->
+    <main class="relative flex-1 w-full my-2 rounded-2xl border-2 border-amber-400/30 bg-sky-950/35 overflow-hidden map-perspective shadow-inner">
+      <!-- Compass Rose Decoration -->
+      <div class="absolute bottom-3 left-3 w-20 h-20 md:w-24 md:h-24 opacity-45 pointer-events-none">
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="50" cy="50" r="32" fill="none" stroke="#38bdf8" stroke-width="1"/>
+          <polygon points="50,6 57,43 94,50 57,57 50,94 43,57 6,50 43,43" fill="#fbbf24" opacity="0.6"/>
+          <polygon points="50,18 54,46 82,50 54,54 50,82 46,54 18,50 46,46" fill="#0f172a"/>
+          <text x="50" y="13" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="bold">N</text>
+          <text x="50" y="95" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="bold">S</text>
+          <text x="92" y="53" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="bold">E</text>
+          <text x="8" y="53" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="bold">W</text>
+        </svg>
+      </div>
+
+      <!-- SVG Dotted Sea Route & Obstacles -->
+      <svg id="map-routes-svg" viewBox="0 0 1000 520" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+        <defs>
+          <filter id="glowRoute">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- Sea Monsters / Whirlpools / Rocks Obstacles -->
+        <g opacity="0.45">
+          <!-- Whirlpool 1 -->
+          <circle cx="295" cy="145" r="24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6"/>
+          <circle cx="295" cy="145" r="14" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="295" y="182" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">🌀 Friction Vortex</text>
+
+          <!-- Reef Rocks -->
+          <polygon points="510,395 525,372 542,395" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+          <polygon points="532,398 548,378 564,398" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="536" y="415" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="bold">🪨 Gravity Reef</text>
+
+          <!-- Storm Cloud Obstacle -->
+          <text x="725" y="120" text-anchor="middle" fill="#fde047" font-size="13" font-weight="bold">⚡ Static Storm</text>
+        </g>
+
+        <!-- Path Connecting the 6 Lands -->
+        <path id="sea-trail-bg" d="M 130 370 Q 220 240 310 265 T 495 170 T 680 315 T 835 190 T 910 385"
+              fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/>
+        <path id="sea-trail-active" d="M 130 370 Q 220 240 310 265 T 495 170 T 680 315 T 835 190 T 910 385"
+              fill="none" stroke="#fbbf24" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round" filter="url(#glowRoute)"/>
+      </svg>
+
+      <!-- Container for the 6 Isometric 3D Islands -->
+      <div id="islands-container" class="absolute inset-0 w-full h-full"></div>
+
+      <!-- Animated Pirate Galleon / Explorer Avatar -->
+      <div id="ship-avatar" class="absolute w-14 h-14 md:w-16 md:h-16 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center" style="left: 13%; top: 71%;">
+        <div class="ship-rock relative flex flex-col items-center">
+          <div class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[9px] uppercase shadow whitespace-nowrap mb-0.5">
+            ⛵ Explorer
+          </div>
+          <svg viewBox="0 0 64 64" class="w-12 h-12 md:w-14 md:h-14">
+            <!-- Hull -->
+            <path d="M10 42 L54 42 L46 54 L18 54 Z" fill="#78350f" stroke="#fcd34d" stroke-width="2"/>
+            <rect x="20" y="37" width="24" height="5" rx="2" fill="#92400e"/>
+            <!-- Mast -->
+            <rect x="30" y="10" width="3.5" height="28" fill="#fde68a"/>
+            <!-- Main Sail -->
+            <path d="M33 13 Q49 23 33 34 Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <path d="M29 16 Q16 24 29 33 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+            <!-- Pirate Flag -->
+            <path d="M33 10 L44 13 L33 16 Z" fill="#ef4444"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Active Items Bar (Bottom Right of Map) -->
+      <div id="active-items-bar" class="absolute bottom-3 right-3 z-20 flex items-center gap-2 bg-slate-950/85 border border-amber-400/40 px-3 py-1.5 rounded-xl backdrop-blur-md">
+        <span class="text-[11px] font-bold text-amber-200 uppercase">Inventory:</span>
+        <div id="hud-inventory-pills" class="flex items-center gap-1.5 text-xs"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Land Quick-Select Dock -->
+    <footer class="relative z-30 grid grid-cols-3 md:grid-cols-6 gap-2">
+      <!-- Populated dynamically via JS -->
+      <div id="land-dock-buttons" class="col-span-3 md:col-span-6 grid grid-cols-3 md:grid-cols-6 gap-2"></div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL 1: CHALLENGE ARENA (6 QUESTION TYPES) ==================== -->
+  <div id="modal-challenge" class="hidden absolute inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-950/80 backdrop-blur-md">
+    <div class="parchment-panel w-full max-w-5xl h-full max-h-[94%] rounded-3xl flex flex-col justify-between p-4 md:p-6 relative animate-pop">
+      <!-- Top Challenge Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-amber-700/25">
+        <div class="flex items-center gap-3">
+          <span id="ch-land-icon" class="text-3xl md:text-4xl">🏝️</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="ch-land-title" class="font-pirate text-base md:text-xl font-black text-amber-900">Land 1: Force Frontier</span>
+              <span id="ch-type-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-800 text-amber-100 uppercase tracking-wider">Multiple Choice</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <div id="ch-progress-dots" class="flex items-center gap-1.5"></div>
+              <span id="ch-progress-text" class="text-xs font-bold text-amber-900/75">Challenge 1 of 4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Teacher Timer / Powerups / Close -->
+        <div class="flex items-center gap-2">
+          <!-- Teacher Timer & Team Award Pill -->
+          <div id="teacher-challenge-controls" class="hidden flex items-center gap-1.5 bg-amber-900/15 border border-amber-800/30 px-2.5 py-1 rounded-xl">
+            <button onclick="toggleTeacherTimer()" id="teacher-timer-btn" class="px-2.5 py-1 rounded-lg bg-amber-800 text-white text-xs font-extrabold hover:bg-amber-700">
+              ⏱️ <span id="teacher-timer-val">30s</span>
+            </button>
+            <button onclick="teacherRevealAnswer()" class="px-2.5 py-1 rounded-lg bg-sky-800 text-white text-xs font-extrabold hover:bg-sky-700">
+              👁️ Reveal Answer
+            </button>
+          </div>
+
+          <!-- Hint Button -->
+          <button onclick="useCompassHint()" id="btn-hint" class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-extrabold shadow flex items-center gap-1 transition">
+            <span>🧭</span><span>Compass Hint</span>
+          </button>
+
+          <button onclick="closeChallengeModal()" class="w-9 h-9 rounded-xl bg-amber-900/15 hover:bg-red-600 hover:text-white text-amber-950 font-black text-lg flex items-center justify-center transition" title="Return to Map">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Hint Banner (Hidden until triggered) -->
+      <div id="ch-hint-box" class="hidden mt-2.5 px-4 py-2 rounded-xl bg-sky-900/15 border-2 border-sky-700/40 text-sky-950 text-xs md:text-sm font-bold flex items-center gap-2">
+        <span class="text-lg">🧭</span>
+        <span id="ch-hint-text">Hint goes here...</span>
+      </div>
+
+      <!-- Main Question & Interactive Workspace -->
+      <div id="ch-workspace" class="flex-1 overflow-y-auto custom-scroll my-3 pr-1 flex flex-col justify-between">
+        <!-- Question Prompt -->
+        <div class="mb-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="ch-marks-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-amber-700/15 text-amber-950 text-xs font-extrabold">Module 4 Review • 1 Mark</span>
+            <span id="ch-streak-badge" class="text-xs font-extrabold text-emerald-800"></span>
+          </div>
+          <h3 id="ch-question-text" class="text-base md:text-xl font-extrabold text-slate-900 mt-1.5 leading-snug">
+            Question text will appear here.
+          </h3>
+        </div>
+
+        <!-- Dynamic Interactive Area -->
+        <div id="ch-interactive-area" class="flex-1 flex flex-col justify-center"></div>
+
+        <!-- Feedback & Scientific Explanation Box -->
+        <div id="ch-feedback-box" class="hidden mt-3 p-3.5 rounded-2xl border-2 animate-pop">
+          <div class="flex items-start gap-3">
+            <span id="ch-feedback-icon" class="text-2xl md:text-3xl">🎉</span>
+            <div class="flex-1">
+              <h4 id="ch-feedback-title" class="font-extrabold text-sm md:text-base">Correct!</h4>
+              <p id="ch-feedback-explanation" class="text-xs md:text-sm mt-1 leading-relaxed font-medium"></p>
+              <!-- Teacher Crew Points Award Bar -->
+              <div id="teacher-award-bar" class="hidden mt-2.5 pt-2 border-t border-amber-900/20 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-amber-950">Award +100 pts to Crew:</span>
+                <button onclick="awardTeamPoints(0, 100)" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold hover:brightness-110">+Red Shark</button>
+                <button onclick="awardTeamPoints(1, 100)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold hover:brightness-110">+Blue Kraken</button>
+                <button onclick="awardTeamPoints(2, 100)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:brightness-110">+Green Turtle</button>
+                <button onclick="awardTeamPoints(3, 100)" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-bold hover:brightness-110">+Gold Phoenix</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Footer -->
+      <div class="pt-3 border-t-2 border-amber-700/25 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="useSpyglass()" id="btn-spyglass" class="px-3 py-2 rounded-xl bg-amber-800/15 hover:bg-amber-800/25 border border-amber-800/30 text-amber-950 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span>🔭</span><span>Spyglass 50/50 (<span id="count-spyglass">1</span>)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="retryCurrentChallenge()" id="btn-retry" class="hidden px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-xs md:text-sm font-extrabold shadow transition">
+            🔄 Try Again
+          </button>
+          <button onclick="submitCurrentChallenge()" id="btn-submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs md:text-sm font-black uppercase tracking-wide">
+            ⚓ Check Answer
+          </button>
+          <button onclick="nextChallenge()" id="btn-next" class="hidden btn-ocean px-6 py-2.5 rounded-xl text-xs md:text-sm font-black uppercase tracking-wide">
+            Next Challenge ➔
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PIRATE SHOP & BADGE COLLECTION ==================== -->
+  <div id="modal-shop" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="parchment-panel w-full max-w-4xl max-h-[90%] rounded-3xl p-5 md:p-6 flex flex-col justify-between animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-amber-700/25">
+        <div class="flex items-center gap-2.5">
+          <span class="text-3xl">🏴‍☠️</span>
+          <div>
+            <h2 class="font-pirate text-xl md:text-2xl font-black text-amber-950">Quartermaster's Outpost & Trophy Room</h2>
+            <p class="text-xs font-bold text-amber-900/75">Spend your hard-earned Gold Coins on exploration tools and inspect your Science Badges!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-1.5 rounded-xl bg-amber-900 text-amber-300 font-black text-sm">
+            🪙 <span id="shop-coins-display">100</span> Gold
+          </div>
+          <button onclick="closeShopModal()" class="w-9 h-9 rounded-xl bg-amber-900/15 hover:bg-red-600 hover:text-white font-black text-lg">✕</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll my-4 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Left: Power-up Shop -->
+        <div>
+          <h3 class="font-pirate text-base font-black text-amber-900 uppercase mb-2.5">🎒 Exploration Gear</h3>
+          <div class="space-y-2.5">
+            <div class="p-3.5 rounded-2xl bg-white/75 border-2 border-amber-700/30 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">🧭 Compass of Clarity (+2 Hints)</div>
+                <p class="text-xs text-slate-700">Reveals extra scientific clues without losing streak bonus.</p>
+              </div>
+              <button onclick="buyItem('hints', 40)" class="btn-gold px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap">🪙 40</button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white/75 border-2 border-amber-700/30 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">🔭 Navigator's Spyglass (+1)</div>
+                <p class="text-xs text-slate-700">Eliminates two incorrect choices on Multiple Choice challenges.</p>
+              </div>
+              <button onclick="buyItem('spyglass', 50)" class="btn-gold px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap">🪙 50</button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white/75 border-2 border-amber-700/30 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">🛡️ Shield of Second Chance (+1)</div>
+                <p class="text-xs text-slate-700">Automatically grants +25 bonus Gold when retrying a tough challenge.</p>
+              </div>
+              <button onclick="buyItem('shield', 60)" class="btn-gold px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap">🪙 60</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 6 Collectible Science Badges -->
+        <div>
+          <h3 class="font-pirate text-base font-black text-amber-900 uppercase mb-2.5">🏅 Module 4 Science Badges</h3>
+          <div id="badges-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t-2 border-amber-700/25 flex justify-between items-center">
+        <button onclick="resetProgressConfirm()" class="text-xs font-bold text-red-800 hover:underline">Reset Expedition Progress</button>
+        <button onclick="closeShopModal()" class="btn-ocean px-5 py-2 rounded-xl text-xs font-black uppercase">Back to Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ISLAND VICTORY / TREASURE UNLOCK ==================== -->
+  <div id="modal-victory" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="parchment-panel w-full max-w-xl rounded-3xl p-6 text-center animate-pop">
+      <div id="vic-emoji" class="text-6xl mb-2">🧰✨</div>
+      <h2 id="vic-title" class="font-pirate text-2xl md:text-3xl font-black text-amber-950">Treasure Chest Unlocked!</h2>
+      <p id="vic-subtitle" class="text-sm font-bold text-amber-900/80 mt-1">You conquered Force Frontier and earned a Science Badge!</p>
+
+      <div class="my-5 p-4 rounded-2xl bg-white/80 border-2 border-amber-600/40 flex items-center justify-around">
+        <div>
+          <div class="text-xs font-bold uppercase text-amber-800">Coins Earned</div>
+          <div id="vic-coins" class="text-2xl font-black text-amber-600">+120 🪙</div>
+        </div>
+        <div class="h-10 w-0.5 bg-amber-700/20"></div>
+        <div>
+          <div class="text-xs font-bold uppercase text-sky-800">XP Gained</div>
+          <div id="vic-xp" class="text-2xl font-black text-sky-700">+250 ⭐</div>
+        </div>
+        <div class="h-10 w-0.5 bg-amber-700/20"></div>
+        <div>
+          <div class="text-xs font-bold uppercase text-emerald-800">Badge Unlocked</div>
+          <div id="vic-badge" class="text-sm font-black text-emerald-800">Force Master</div>
+        </div>
+      </div>
+
+      <button onclick="closeVictoryModal()" class="btn-gold w-full py-3 rounded-2xl text-sm md:text-base font-black uppercase tracking-wider">
+        ⛵ Sail to Next Island!
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * SOUND SYNTHESIZER (Web Audio API - 100% Offline, Zero External Audio Files)
+ * ============================================================================
+ */
+const SoundFX = {
+  ctx: null,
+  muted: false,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  },
+  playTone(freq, type, duration, delay = 0, vol = 0.16) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+  click() {
+    this.playTone(520, 'triangle', 0.08, 0, 0.12);
+  },
+  coin() {
+    this.playTone(987.77, 'sine', 0.12, 0, 0.15);
+    this.playTone(1318.51, 'sine', 0.25, 0.09, 0.15);
+  },
+  correct() {
+    this.playTone(523.25, 'triangle', 0.15, 0, 0.18);
+    this.playTone(659.25, 'triangle', 0.15, 0.11, 0.18);
+    this.playTone(783.99, 'triangle', 0.28, 0.22, 0.2);
+  },
+  wrong() {
+    this.playTone(220, 'sawtooth', 0.2, 0, 0.12);
+    this.playTone(185, 'sawtooth', 0.28, 0.15, 0.12);
+  },
+  chest() {
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, i * 0.11, 0.2));
+  }
+};
+
+function toggleMute() {
+  SoundFX.muted = !SoundFX.muted;
+  const label = SoundFX.muted ? '🔇 Muted' : '🔊 Sound ON';
+  const introBtn = document.getElementById('intro-mute-btn');
+  const mapBtn = document.getElementById('map-mute-btn');
+  if (introBtn) introBtn.innerHTML = SoundFX.muted ? '<span>🔇</span><span>Muted</span>' : '<span>🔊</span><span>Sound ON</span>';
+  if (mapBtn) mapBtn.textContent = SoundFX.muted ? '🔇' : '🔊';
+  if (!SoundFX.muted) SoundFX.click();
+}
+
+/**
+ * ============================================================================
+ * CURRICULUM DATA: 6 THEMATIC LANDS (100% ALIGNED WITH MODULE 4 PDF REVIEW)
+ * ============================================================================
+ */
+const CURRICULUM_LANDS = [
+  {
+    id: 0,
+    code: "LAND 1",
+    name: "Force Frontier",
+    subtitle: "Fundamentals, Balanced Forces & Contact vs Non-Contact",
+    icon: "⚔️",
+    badgeName: "Force Pioneer",
+    badgeIcon: "🛡️",
+    x: 13,
+    y: 71,
+    color: "#f59e0b",
+    challenges: [
+      {
+        type: "mcq",
+        marks: "1 Mark • Page 1",
+        question: "Identify which of the following is an example of a pull force.",
+        options: [
+          "Kicking a soccer ball",
+          "Diving into a swimming pool",
+          "Dragging a box towards you",
+          "Pushing a shopping trolley"
+        ],
+        correctIndex: 2,
+        hint: "A pull force moves an object closer to the person or object applying the force.",
+        explanation: "Dragging a box towards you is a pull force because you exert a force drawing the object toward yourself. Kicking a ball and pushing a trolley are push forces."
+      },
+      {
+        type: "mcq",
+        marks: "1 Mark • Page 1",
+        question: "Identify the scenario that demonstrates balanced forces.",
+        options: [
+          "A ball flying through the air after it was thrown",
+          "A book sitting on a table, not moving",
+          "A piece of modelling clay being moulded into a different shape",
+          "A car slowing down for a stop sign"
+        ],
+        correctIndex: 1,
+        hint: "When forces are balanced, there is no change in speed, direction, or shape.",
+        explanation: "A stationary book sitting on a table has downward gravity (weight) balanced by the upward normal support force from the table, so its motion does not change."
+      },
+      {
+        type: "fill",
+        marks: "5 Marks • Page 3",
+        question: "Use your knowledge of forces to complete the Module 4 summary sentences:",
+        sentences: [
+          { before: "a. A force is a ", blankId: "b1", answer: "push", after: ", pull or twist between objects." },
+          { before: "b. To measure a force, you can use a ", blankId: "b2", answer: "spring balance", after: " (or newton meter)." },
+          { before: "c. The unit used to measure forces is called a ", blankId: "b3", answer: "newton", after: " (symbol: N)." },
+          { before: "d. When an object is not moving, its forces are said to be ", blankId: "b4", answer: "balanced", after: "." },
+          { before: "e. Evidence of an unbalanced force is a change in speed, direction or ", blankId: "b5", answer: "shape", after: "." }
+        ],
+        wordBank: ["push", "spring balance", "newton", "balanced", "shape", "kilogram", "friction"],
+        hint: "Think of Sir Isaac Newton's unit (N) and the three effects of an unbalanced force: speed, direction, or shape.",
+        explanation: "A force is a push, pull, or twist measured in newtons (N) using a spring balance. Stationary objects experience balanced forces, while unbalanced forces change an object's speed, direction, or shape."
+      },
+      {
+        type: "drag_sort",
+        marks: "4 Marks • Pages 2 & 6",
+        question: "Sort these everyday scenarios into Contact Forces (objects physically touch) vs Non-Contact Forces / No Mechanical Force:",
+        buckets: [
+          { id: "contact", label: "🤝 Contact Force Involved" },
+          { id: "noncontact_or_none", label: "🧲 Non-Contact Force OR No Push/Pull" }
+        ],
+        items: [
+          { id: "i1", text: "Opening a window (push/pull on handle)", bucket: "contact" },
+          { id: "i2", text: "Turning a screw with a screwdriver (twist)", bucket: "contact" },
+          { id: "i3", text: "Modelling clay & standing on a diving board", bucket: "contact" },
+          { id: "i4", text: "Gravity pulling a skydiver / Magnet attracting iron", bucket: "noncontact_or_none" },
+          { id: "i5", text: "Smelling food cooking or watching a candle burn", bucket: "noncontact_or_none" }
+        ],
+        hint: "Contact forces require physical touching (opening a window, turning a screw, squashing clay, standing on a board). Smelling food and burning candles involve chemical/particle diffusion rather than mechanical pushes/pulls.",
+        explanation: "Opening a window, turning a screw, modelling clay, and standing on a diving board all involve direct contact forces (push, pull, twist, weight/normal force). Gravity and magnetism act at a distance (non-contact), while smelling food and watching a candle burn do not involve mechanical forces."
+      }
+    ]
+  },
+  {
+    id: 1,
+    code: "LAND 2",
+    name: "Friction Falls",
+    subtitle: "Useful vs Unwanted Friction, Surfaces & Fuel Economy",
+    icon: "🔥",
+    badgeName: "Friction Tamer",
+    badgeIcon: "⛓️",
+    x: 31,
+    y: 51,
+    color: "#ef4444",
+    challenges: [
+      {
+        type: "matching",
+        marks: "4 Marks • Pages 3–4",
+        question: "Match each real-world situation from Module 4 with the correct scientific explanation in terms of friction:",
+        pairs: [
+          {
+            left: "Gymnasts put chalk on their hands",
+            right: "Increases friction between hands and bars so they do not slip."
+          },
+          {
+            left: "Cars on ice/snow put chains on tyres",
+            right: "Increases grip/friction with icy roads to prevent skidding."
+          },
+          {
+            left: "Car uses more petrol with a roof load",
+            right: "Increases air resistance (drag), requiring more engine thrust & fuel."
+          },
+          {
+            left: "It is hard for a person to run on ice",
+            right: "Smooth ice has very low friction, so shoes slip backward easily."
+          }
+        ],
+        hint: "Ask yourself: does the situation need MORE grip (useful friction) or does it create extra drag/slipping?",
+        explanation: "Chalk and snow chains purposefully increase useful friction for grip. A roof load increases air friction (drag) so the car burns more petrol, while smooth ice offers too little friction to push off against."
+      },
+      {
+        type: "truefalse",
+        marks: "2 Marks • Pages 4–5",
+        question: "Evaluate these statements about useful vs unwanted (nuisance) friction:",
+        statements: [
+          {
+            text: "Brake pads gripping a bicycle wheel to stop safely is an example of USEFUL friction.",
+            answer: true
+          },
+          {
+            text: "Friction between moving metal engine parts causing overheating and wear is a USEFUL force.",
+            answer: false
+          },
+          {
+            text: "Parachutes use high air resistance (fluid friction) as a USEFUL force to slow a skydiver down.",
+            answer: true
+          },
+          {
+            text: "Friction can act both as a helpful grip force (walking) and a nuisance force (wearing out shoe soles).",
+            answer: true
+          }
+        ],
+        hint: "Friction is useful when it helps us grip, walk, or brake; it is a nuisance when it causes unwanted heat, wear, or slows vehicles down.",
+        explanation: "Friction is useful in brakes, walking, and parachutes, but unwanted/nuisance when rubbing parts wear out, overheat, or waste fuel."
+      },
+      {
+        type: "mcq",
+        marks: "2 Marks • Page 7",
+        question: "A toy car and a smooth glass marble are rolled along a flat bench with the same initial push. Which has the least friction and rolls the furthest, and how can friction be minimised?",
+        options: [
+          "The toy car rolls furthest because its 4 axles create zero friction; minimise friction using sandpaper.",
+          "The marble has less surface contact and no axle friction so it rolls furthest; minimise friction using lubricants (oil/grease), smooth surfaces, or ball bearings.",
+          "Both stop at the exact same distance because gravity is equal; minimise friction by making surfaces rougher.",
+          "The toy car rolls furthest because it is heavier; minimise friction by adding rubber tyres."
+        ],
+        correctIndex: 1,
+        hint: "Compare a single smooth sphere rolling on one tiny contact point vs a toy car with four wheels rubbing against axles.",
+        explanation: "The smooth marble has minimal contact area and no internal axle friction, so it experiences the least friction and rolls furthest. Friction can be minimised by lubricating surfaces (oil/grease), polishing surfaces smooth, streamlining, or using ball bearings."
+      },
+      {
+        type: "scenario",
+        marks: "3 Marks • Page 10",
+        question: "Road Trip Fuel Case Study: A driver fills her car with petrol, drives 50 km smoothly along a flat freeway, then turns off and travels 50 km along rough, winding country roads.",
+        parts: [
+          {
+            prompt: "a. Which part of the trip uses MORE petrol?",
+            options: [
+              "The 50 km along rough, winding country roads",
+              "The 50 km along the smooth, straight freeway"
+            ],
+            correct: 0
+          },
+          {
+            prompt: "b. Why does that part of the trip require more petrol (using forces & friction)?",
+            options: [
+              "Country roads have rougher surfaces (higher rolling friction) plus frequent braking and accelerating around bends, requiring more engine force and fuel.",
+              "Freeways have zero gravity, so cars float without using any fuel."
+            ],
+            correct: 0
+          }
+        ],
+        hint: "Compare a smooth highway at steady speed vs bumpy country roads with turns, hills, braking, and speeding up.",
+        explanation: "The country roads use more petrol because rougher road surfaces create greater rolling friction, and frequent slowing down and accelerating around bends requires extra thrust force from burning more fuel."
+      }
+    ]
+  },
+  {
+    id: 2,
+    code: "LAND 3",
+    name: "Lever Lagoon",
+    subtitle: "Simple Machines: 1st, 2nd & 3rd Class Levers & Pulleys",
+    icon: "⚙️",
+    badgeName: "Machine Architect",
+    badgeIcon: "🏗️",
+    x: 49.5,
+    y: 33,
+    color: "#10b981",
+    challenges: [
+      {
+        type: "matching",
+        marks: "6 Marks • Page 5",
+        question: "Match each Class of Lever with the component in the MIDDLE and a real-world example:",
+        pairs: [
+          {
+            left: "First-Class Lever (e.g., Seesaw, Scissors, Crowbar)",
+            right: "FULCRUM is in the middle between the Effort and the Load."
+          },
+          {
+            left: "Second-Class Lever (e.g., Wheelbarrow, Nutcracker)",
+            right: "LOAD is in the middle between the Fulcrum and the Effort."
+          },
+          {
+            left: "Third-Class Lever (e.g., Tweezers, Fishing Rod, Forearm)",
+            right: "EFFORT is in the middle between the Fulcrum and the Load."
+          }
+        ],
+        hint: "Use the memory trick FLE (1-2-3): 1st = Fulcrum in middle, 2nd = Load in middle, 3rd = Effort in middle!",
+        explanation: "Remember F-L-E for 1st, 2nd, and 3rd class levers! First-class has the fulcrum in the middle (seesaw); second-class has the load in the middle (wheelbarrow); third-class has the effort in the middle (tweezers)."
+      },
+      {
+        type: "scenario",
+        marks: "2 Marks • Page 7",
+        question: "Human Body Biomechanics: Look at what happens when you stand up on your tiptoes (your toes pivot on the floor, your body weight presses down through your ankle/arch, and your calf muscle pulls upward on your heel).",
+        parts: [
+          {
+            prompt: "a. Identify the type of lever formed by the foot when standing on your toes:",
+            options: [
+              "First-class lever",
+              "Second-class lever (Fulcrum at toes, Load in middle at ankle, Effort at heel)",
+              "Third-class lever"
+            ],
+            correct: 1
+          },
+          {
+            prompt: "b. Why is this foot lever a FORCE MAGNIFIER?",
+            options: [
+              "Because the effort (calf muscle) is further from the fulcrum (toes) than the load (body weight), allowing a smaller muscle force to lift your whole body weight.",
+              "Because it makes your feet move faster than your calf muscles."
+            ],
+            correct: 0
+          }
+        ],
+        hint: "Your toes act as the pivot (fulcrum), your body's weight is in the middle (load), and your calf pulls up at the back (effort).",
+        explanation: "Standing on your toes forms a second-class lever because the load (body weight) is between the fulcrum (toes) and the effort (calf muscle). Because the effort arm is longer than the load arm, it magnifies force!"
+      },
+      {
+        type: "mcq",
+        marks: "2 Marks • Page 6",
+        question: "Which statement accurately compares a lever and a pulley?",
+        options: [
+          "Both are simple machines that make work easier by changing the size or direction of a force; a lever uses a rigid bar pivoting on a fulcrum, whereas a pulley uses a grooved wheel and rope.",
+          "A lever uses electricity while a pulley uses magnetism.",
+          "A pulley pivots on a triangle fulcrum while a lever uses a grooved wheel and cable.",
+          "Neither a lever nor a pulley can act as a force magnifier."
+        ],
+        correctIndex: 0,
+        hint: "Consider how both are simple machines, and focus on their physical parts (rigid bar + fulcrum vs wheel + rope).",
+        explanation: "Similarity: Both levers and pulleys are simple machines that help lift loads by changing the direction or magnitude of an applied force. Difference: A lever consists of a rigid beam turning around a fixed fulcrum, while a pulley uses a rope/cable running over a grooved wheel."
+      }
+    ]
+  },
+  {
+    id: 3,
+    code: "LAND 4",
+    name: "Skyward Citadel",
+    subtitle: "Force Diagrams, Flight Dynamics & Aircraft Streamlining",
+    icon: "✈️",
+    badgeName: "Aerodynamics Ace",
+    badgeIcon: "🦅",
+    x: 68,
+    y: 61,
+    color: "#38bdf8",
+    challenges: [
+      {
+        type: "drag_diagram",
+        marks: "1 Mark • Page 2",
+        question: "Build the Force Diagram of a bike rider moving forward: Drag each exact force label onto its correct arrow position around the cyclist!",
+        diagramType: "bike",
+        slots: [
+          { id: "top", label: "Upward Support (750 N)", fixed: true },
+          { id: "bottom", label: "Downward Force", correctAnswer: "Weight (750 N)" },
+          { id: "right", label: "Forward Force", correctAnswer: "Pedalling force (400 N)" },
+          { id: "left", label: "Backward Forces", correctAnswer: "Air resistance (50 N) + Tyre resistance (50 N)" }
+        ],
+        choices: [
+          "Pedalling force (400 N)",
+          "Air resistance (50 N) + Tyre resistance (50 N)",
+          "Weight (750 N)"
+        ],
+        hint: "Weight always acts straight downward toward Earth; pedalling pushes the bike forward; air and tyre resistance oppose motion backward.",
+        explanation: "A proper force diagram shows arrows pointing in the direction each force acts: Weight (750 N) downward, Pedalling force (400 N) forward, and Air resistance (50 N) + Tyre resistance (50 N) acting backward."
+      },
+      {
+        type: "matching",
+        marks: "4 Marks • Page 8",
+        question: "An airplane in flight has four main forces: Lift, Weight, Thrust, and Drag. Match each force imbalance to how the airplane's motion changes:",
+        pairs: [
+          { left: "Lift becomes greater than Weight", right: "The airplane will RISE (climb upward)." },
+          { left: "Drag becomes greater than Thrust", right: "The airplane will SLOW DOWN." },
+          { left: "Weight becomes greater than Lift", right: "The airplane will FALL (descend)." },
+          { left: "Thrust becomes greater than Drag", right: "The airplane will ACCELERATE (speed up)." }
+        ],
+        hint: "Compare vertical pairs (Lift vs Weight) and horizontal pairs (Thrust vs Drag). When flying at constant speed, Lift = Weight and Thrust = Drag.",
+        explanation: "Vertical motion depends on Lift vs Weight (Lift > Weight = rise; Weight > Lift = fall). Horizontal speed depends on Thrust vs Drag (Thrust > Drag = accelerate; Drag > Thrust = slow down). At constant speed, all opposite forces are equal."
+      },
+      {
+        type: "mcq",
+        marks: "3 Marks • Page 6",
+        question: "When skydivers step out of an airplane, they begin to fall toward Earth. How should the force diagram arrows be drawn while they are accelerating downward?",
+        options: [
+          "A large downward arrow for Weight (gravity) and a smaller upward arrow for Air Resistance (drag).",
+          "A large upward arrow for Lift and a small downward arrow for Thrust.",
+          "Equal-sized arrows pointing left and right.",
+          "A large upward arrow for Air Resistance and a tiny downward arrow for Weight."
+        ],
+        correctIndex: 0,
+        hint: "Arrow length represents the size (magnitude) of a force. Because the skydiver is falling/accelerating downward, downward gravity is larger than upward air drag.",
+        explanation: "As the skydiver begins falling, downward Weight (gravity) is greater than upward Air Resistance (drag), so the downward Weight arrow must be drawn longer than the upward Air Resistance arrow."
+      },
+      {
+        type: "scenario",
+        marks: "8 Marks • Page 9",
+        question: "Aerospace Engineering & Society: Understanding flight forces allows engineers to streamline airplane designs for efficiency. Complete all 4 impacts:",
+        parts: [
+          {
+            prompt: "a. How does streamlining affect the amount of fuel used to generate thrust?",
+            options: [
+              "Streamlining reduces air resistance (drag), so less thrust is needed and LESS fuel is burned.",
+              "Streamlining increases drag, requiring twice as much fuel."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "b. How does the environment benefit from using less aviation fuel?",
+            options: [
+              "Fewer greenhouse gases (like CO₂) and air pollutants are released into the atmosphere, reducing climate change impact.",
+              "More fossil fuels are burned, warming the oceans."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "c. How does using less fuel affect the economics (cost) of flying?",
+            options: [
+              "Airlines spend less money on fuel, making plane tickets cheaper and more affordable for passengers.",
+              "Flight tickets become ten times more expensive."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "d. How does cheaper air travel affect social factors (contact with family & friends)?",
+            options: [
+              "More people can afford to travel long distances, making it easier to visit and stay connected with distant family and friends.",
+              "People are prevented from visiting relatives overseas."
+            ],
+            correct: 0
+          }
+        ],
+        hint: "Follow the chain reaction: Streamlining -> Less Drag -> Less Fuel -> Cleaner Environment & Cheaper Tickets -> Easier Family Visits!",
+        explanation: "Streamlining reduces drag so aircraft burn less fuel. This cuts carbon emissions (environmental benefit), lowers airline fuel costs and ticket prices (economic benefit), and helps people afford to visit distant family and friends (social benefit)."
+      }
+    ]
+  },
+  {
+    id: 4,
+    code: "LAND 5",
+    name: "Magnetic Peaks",
+    subtitle: "Magnets, Static Electricity & Electromagnets",
+    icon: "🧲",
+    badgeName: "Electromagnet Master",
+    badgeIcon: "⚡",
+    x: 83.5,
+    y: 36,
+    color: "#a855f7",
+    challenges: [
+      {
+        type: "mcq",
+        marks: "1 Mark • Page 1",
+        question: "Recall what will happen if the north poles of two magnets are pushed together.",
+        options: [
+          "They will repel.",
+          "They will attract.",
+          "They will remain where they are.",
+          "They will move sideways."
+        ],
+        correctIndex: 0,
+        hint: "Remember the golden rule of magnetism: like poles repel, unlike poles attract.",
+        explanation: "North and North are like magnetic poles, so pushing them together causes them to push apart (repel)."
+      },
+      {
+        type: "mcq",
+        marks: "2 Marks • Page 3",
+        question: "Describe what happens to the magnetic properties of a bar magnet when it is broken into two pieces.",
+        options: [
+          "One piece becomes purely a North pole and the other becomes purely a South pole.",
+          "Both pieces completely lose all magnetism.",
+          "Each broken piece becomes a complete smaller magnet with its own North pole and South pole.",
+          "Only the larger piece stays magnetic."
+        ],
+        correctIndex: 2,
+        hint: "Can a magnet ever exist with only one pole (a monopole)?",
+        explanation: "When a magnet is broken in two, each piece immediately forms two new poles—becoming two smaller complete magnets, each with both a North and a South pole."
+      },
+      {
+        type: "mcq",
+        marks: "2 Marks • Page 2",
+        question: "Recall why a person jumping on a trampoline may have their hair standing out from their head.",
+        options: [
+          "Friction between the person and the trampoline mat builds up static electric charge; each strand of hair gets the same charge and repels the other strands.",
+          "The trampoline springs turn into permanent magnets.",
+          "Gravity reverses direction at the top of a jump.",
+          "Air resistance glues the hair upward."
+        ],
+        correctIndex: 0,
+        hint: "Rubbing surfaces transfers electrons (static electricity). What do identical electric charges do to each other?",
+        explanation: "Rubbing against the trampoline creates static electricity. Individual hairs acquire the same electric charge, and because like charges repel, the strands push away from one another and stand up."
+      },
+      {
+        type: "scenario",
+        marks: "2 Marks • Page 8",
+        question: "Electromagnets in Action: Unlike permanent magnets, electromagnets can be switched ON and OFF using electricity. Identify their real-world uses:",
+        parts: [
+          {
+            prompt: "1. How are giant electromagnets used in a scrap metal junkyard?",
+            options: [
+              "Switched ON to attract and lift heavy iron/steel scrap metal onto trucks, then switched OFF to drop the metal where needed.",
+              "Used to melt plastic bottles into glass."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "2. How are electromagnets used in hospitals?",
+            options: [
+              "In MRI (Magnetic Resonance Imaging) scanners to create detailed internal body images, or to safely extract tiny magnetic metal splinters from a patient's eye.",
+              "To boil water for patient tea."
+            ],
+            correct: 0
+          }
+        ],
+        hint: "Think about why being able to turn magnetism ON and OFF is helpful for lifting scrap cars, and think of medical imaging (MRI).",
+        explanation: "In junkyards, electromagnets lift heavy magnetic scrap steel when switched ON and release it when switched OFF. In hospitals, powerful electromagnets power MRI scanners and help surgeons remove metallic fragments from eyes."
+      }
+    ]
+  },
+  {
+    id: 5,
+    code: "LAND 6",
+    name: "The Grand Treasure Vault",
+    subtitle: "Final Boss Synthesis Challenge — Unlock the Golden Chest!",
+    icon: "👑",
+    badgeName: "Grand Science Champion",
+    badgeIcon: "🏆",
+    x: 91,
+    y: 74,
+    color: "#eab308",
+    challenges: [
+      {
+        type: "drag_diagram",
+        marks: "5 Marks • Page 6",
+        question: "FINAL BOSS PART 1 — Airplane at Constant Speed: Drag the four forces of flight onto the aircraft so that it flies forward at a constant speed and altitude!",
+        diagramType: "plane",
+        slots: [
+          { id: "top", label: "Upward Force", correctAnswer: "Lift (equals Weight)" },
+          { id: "bottom", label: "Downward Force", correctAnswer: "Weight (equals Lift)" },
+          { id: "right", label: "Forward Force", correctAnswer: "Thrust (equals Drag)" },
+          { id: "left", label: "Backward Force", correctAnswer: "Drag (equals Thrust)" }
+        ],
+        choices: [
+          "Lift (equals Weight)",
+          "Weight (equals Lift)",
+          "Thrust (equals Drag)",
+          "Drag (equals Thrust)"
+        ],
+        hint: "At constant speed and level flight, vertical forces balance (Lift = Weight) and horizontal forces balance (Thrust = Drag).",
+        explanation: "When an airplane flies forward at a constant speed, all four forces are balanced: upward Lift equals downward Weight, and forward Thrust equals backward Drag."
+      },
+      {
+        type: "truefalse",
+        marks: "4 Marks • All Module 4",
+        question: "FINAL BOSS PART 2 — Rapid-Fire Module 4 Verification:",
+        statements: [
+          {
+            text: "A second-class lever has the LOAD in the middle (e.g., wheelbarrow, standing on toes).",
+            answer: true
+          },
+          {
+            text: "When a magnet is snapped in half, you get one isolated North magnet and one isolated South magnet.",
+            answer: false
+          },
+          {
+            text: "Streamlining an airplane reduces drag, which lowers fuel consumption, carbon emissions, and ticket prices.",
+            answer: true
+          },
+          {
+            text: "If thrust is greater than drag on an airplane, the airplane will slow down.",
+            answer: false
+          }
+        ],
+        hint: "Check each Module 4 rule carefully: F-L-E levers, dipole magnets, streamlining benefits, and Thrust vs Drag.",
+        explanation: "Second-class levers have the Load in the middle; broken magnets always form two new N-S dipoles; streamlining saves fuel and money; and Thrust > Drag causes acceleration, not slowing down!"
+      },
+      {
+        type: "fill",
+        marks: "4 Marks • Final Vault Lock",
+        question: "FINAL BOSS PART 3 — Enter the Master Keycode to open the Golden Treasure Chest:",
+        sentences: [
+          { before: "1. Two north magnetic poles pushed together will ", blankId: "f1", answer: "repel", after: "." },
+          { before: "2. A first-class lever has the ", blankId: "f2", answer: "fulcrum", after: " positioned in the middle." },
+          { before: "3. Friction can be reduced using oil or grease, which act as ", blankId: "f3", answer: "lubricants", after: "." },
+          { before: "4. Hospitals use powerful electromagnets inside ", blankId: "f4", answer: "MRI", after: " scanners." }
+        ],
+        wordBank: ["repel", "fulcrum", "lubricants", "MRI", "attract", "effort"],
+        hint: "Combine your mastery of Magnetism, Levers, Friction, and Electromagnets!",
+        explanation: "Vault Unlocked! Like poles repel, a 1st-class lever pivots around a central fulcrum, lubricants minimise friction, and MRI machines rely on electromagnets."
+      }
+    ]
+  }
+];
+
+/**
+ * ============================================================================
+ * GAME STATE & PERSISTENCE
+ * ============================================================================
+ */
+const DEFAULT_STATE = {
+  mode: 'student', // 'student' | 'teacher'
+  coins: 100,
+  xp: 0,
+  streak: 0,
+  unlockedLand: 0, // index up to 5
+  completedLands: [], // array of land IDs
+  landProgress: {}, // { landId: highestCompletedChallengeIndex }
+  inventory: {
+    hints: 3,
+    spyglass: 2,
+    shield: 1
+  },
+  teams: [
+    { name: "Red Shark", color: "#dc2626", score: 0 },
+    { name: "Blue Kraken", color: "#2563eb", score: 0 },
+    { name: "Green Turtle", color: "#059669", score: 0 },
+    { name: "Gold Phoenix", color: "#d97706", score: 0 }
+  ],
+  currentShipLand: 0
+};
+
+let gameState = loadState();
+let activeLandId = 0;
+let activeChallengeIdx = 0;
+let challengeAnswered = false;
+let userSelections = {};
+let timerInterval = null;
+let timerSeconds = 30;
+let timerRunning = false;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('grade7f_science_treasure_v1');
+    if (saved) {
+      return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('grade7f_science_treasure_v1', JSON.stringify(gameState));
+  } catch (e) {}
+}
+
+function resetProgressConfirm() {
+  gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  gameState.mode = document.getElementById('hud-mode-badge').textContent.includes('Teacher') ? 'teacher' : 'student';
+  saveState();
+  closeShopModal();
+  renderMap();
+  SoundFX.click();
+}
+
+/**
+ * ============================================================================
+ * AMBIENT OCEAN PARTICLE CANVAS
+ * ============================================================================
+ */
+function initOceanCanvas() {
+  const canvas = document.getElementById('ocean-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 45; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2.5 + 0.8,
+      speedX: (Math.random() - 0.5) * 0.35,
+      speedY: -Math.random() * 0.3 - 0.1,
+      alpha: Math.random() * 0.5 + 0.15,
+      gold: Math.random() > 0.72
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.speedX;
+      p.y += p.speedY;
+      if (p.y < -10) p.y = canvas.height + 10;
+      if (p.x < -10) p.x = canvas.width + 10;
+      if (p.x > canvas.width + 10) p.x = -10;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.gold ? `rgba(251, 191, 36, ${p.alpha})` : `rgba(125, 211, 252, ${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+/**
+ * ============================================================================
+ * NAVIGATION & WORLD MAP RENDERING
+ * ============================================================================
+ */
+function startGame(mode) {
+  SoundFX.init();
+  SoundFX.chest();
+  gameState.mode = mode;
+  saveState();
+
+  document.getElementById('screen-intro').classList.add('hidden');
+  document.getElementById('screen-map').classList.remove('hidden');
+  renderMap();
+}
+
+function returnToMenu() {
+  SoundFX.click();
+  document.getElementById('screen-map').classList.add('hidden');
+  document.getElementById('screen-intro').classList.remove('hidden');
+}
+
+function isLandUnlocked(landId) {
+  if (gameState.mode === 'teacher') return true;
+  return landId <= gameState.unlockedLand;
+}
+
+function renderMap() {
+  const isTeacher = gameState.mode === 'teacher';
+  const modeBadge = document.getElementById('hud-mode-badge');
+  modeBadge.textContent = isTeacher ? '📺 Teacher TV Mode' : '🧑‍🎓 Student Solo Mode';
+  modeBadge.className = isTeacher
+    ? 'px-2.5 py-0.5 rounded-full text-[10px] md:text-xs font-extrabold uppercase bg-amber-500/30 text-amber-200 border border-amber-400/50'
+    : 'px-2.5 py-0.5 rounded-full text-[10px] md:text-xs font-extrabold uppercase bg-sky-600/40 text-sky-200 border border-sky-400/40';
+
+  // Toggle Student vs Teacher HUD
+  document.getElementById('hud-student-stats').classList.toggle('hidden', isTeacher);
+  document.getElementById('hud-teacher-stats').classList.toggle('hidden', !isTeacher);
+  document.getElementById('active-items-bar').classList.toggle('hidden', isTeacher);
+
+  if (!isTeacher) {
+    document.getElementById('stat-coins').textContent = gameState.coins;
+    document.getElementById('stat-xp').textContent = gameState.xp;
+    document.getElementById('stat-badges-count').textContent = gameState.completedLands.length;
+
+    document.getElementById('hud-inventory-pills').innerHTML = `
+      <span class="px-2 py-0.5 rounded-md bg-sky-900/80 border border-sky-500/40 text-sky-200 font-bold">🧭 Hints: ${gameState.inventory.hints}</span>
+      <span class="px-2 py-0.5 rounded-md bg-amber-900/80 border border-amber-500/40 text-amber-200 font-bold">🔭 Spyglass: ${gameState.inventory.spyglass}</span>
+      <span class="px-2 py-0.5 rounded-md bg-emerald-900/80 border border-emerald-500/40 text-emerald-200 font-bold">🛡️ Shield: ${gameState.inventory.shield}</span>
+    `;
+  } else {
+    renderTeacherScoreboard();
+  }
+
+  // Render 3D Isometric Islands on Map
+  const container = document.getElementById('islands-container');
+  const dock = document.getElementById('land-dock-buttons');
+  container.innerHTML = '';
+  dock.innerHTML = '';
+
+  CURRICULUM_LANDS.forEach((land, idx) => {
+    const unlocked = isLandUnlocked(idx);
+    const completed = gameState.completedLands.includes(idx);
+
+    // Island Node on Map
+    const node = document.createElement('div');
+    node.className = `island-node absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center z-20 ${unlocked ? '' : 'locked'}`;
+    node.style.left = `${land.x}%`;
+    node.style.top = `${land.y}%`;
+    node.onclick = () => selectIsland(idx);
+
+    const ringHtml = unlocked && !completed
+      ? `<div class="absolute inset-0 rounded-full border-4 border-amber-400 pulse-ring pointer-events-none"></div>`
+      : '';
+
+    node.innerHTML = `
+      <div class="island-float relative w-16 h-16 md:w-22 md:h-22 flex items-center justify-center">
+        ${ringHtml}
+        <!-- 3D Isometric Island SVG -->
+        <svg viewBox="0 0 120 100" class="w-20 h-16 md:w-24 md:h-20 drop-shadow-xl">
+          <!-- Ocean Foam -->
+          <ellipse cx="60" cy="72" rx="54" ry="22" fill="rgba(125, 211, 252, 0.35)"/>
+          <!-- Sandy Base -->
+          <ellipse cx="60" cy="68" rx="46" ry="18" fill="#f59e0b"/>
+          <ellipse cx="60" cy="64" rx="44" ry="16" fill="#fde68a"/>
+          <!-- Lush Island Mound -->
+          <path d="M22 62 Q60 22 98 62 Z" fill="${completed ? '#10b981' : land.color}"/>
+          <path d="M32 62 Q60 32 88 62 Z" fill="rgba(255,255,255,0.18)"/>
+          <!-- Treasure Chest Icon -->
+          <rect x="49" y="50" width="22" height="14" rx="3" fill="${completed ? '#fbbf24' : '#78350f'}" stroke="#fef08a" stroke-width="1.5"/>
+          <line x1="49" y1="56" x2="71" y2="56" stroke="#fef08a" stroke-width="1.5"/>
+        </svg>
+        <span class="absolute -top-1 text-2xl md:text-3xl drop-shadow">${unlocked ? land.icon : '🔒'}</span>
+        ${completed ? '<span class="absolute -right-1 top-0 bg-emerald-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">✓</span>' : ''}
+      </div>
+      <div class="mt-0.5 px-2.5 py-1 rounded-xl bg-slate-950/90 border ${completed ? 'border-emerald-400' : unlocked ? 'border-amber-400' : 'border-slate-700'} shadow-lg">
+        <div class="text-[9px] font-black uppercase tracking-wider ${completed ? 'text-emerald-300' : 'text-amber-300'}">${land.code}</div>
+        <div class="text-[11px] md:text-xs font-extrabold text-white whitespace-nowrap">${land.name}</div>
+      </div>
+    `;
+    container.appendChild(node);
+
+    // Bottom Dock Quick Button
+    const dockBtn = document.createElement('button');
+    dockBtn.className = `p-2 rounded-xl border text-left transition flex items-center gap-2 ${
+      completed
+        ? 'bg-emerald-950/85 border-emerald-400/60 hover:bg-emerald-900'
+        : unlocked
+          ? 'bg-slate-900/90 border-amber-400/60 hover:bg-slate-800'
+          : 'bg-slate-950/60 border-slate-800 opacity-55 cursor-not-allowed'
+    }`;
+    dockBtn.disabled = !unlocked;
+    dockBtn.onclick = () => selectIsland(idx);
+    dockBtn.innerHTML = `
+      <span class="text-lg md:text-xl">${unlocked ? land.icon : '🔒'}</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] font-black uppercase ${completed ? 'text-emerald-300' : 'text-amber-300'}">${land.code} ${completed ? '• CLEARED' : ''}</div>
+        <div class="text-xs font-extrabold text-white truncate">${land.name}</div>
+      </div>
+    `;
+    dock.appendChild(dockBtn);
+  });
+
+  // Position Ship Avatar
+  const currentLand = CURRICULUM_LANDS[gameState.currentShipLand] || CURRICULUM_LANDS[0];
+  const ship = document.getElementById('ship-avatar');
+  ship.style.left = `${currentLand.x}%`;
+  ship.style.top = `${currentLand.y - 7}%`;
+}
+
+function renderTeacherScoreboard() {
+  const wrap = document.getElementById('team-score-cards');
+  wrap.innerHTML = '';
+  gameState.teams.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700';
+    card.innerHTML = `
+      <span class="w-2.5 h-2.5 rounded-full" style="background:${t.color}"></span>
+      <span class="text-[11px] font-extrabold text-slate-200 hidden lg:inline">${t.name}:</span>
+      <span class="text-xs font-black text-amber-300">${t.score}</span>
+      <button onclick="awardTeamPoints(${i}, 50)" class="ml-0.5 px-1.5 py-0.2 bg-amber-500/25 hover:bg-amber-500/50 text-amber-200 rounded text-[10px] font-black" title="Add 50 pts">+50</button>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function awardTeamPoints(teamIdx, pts) {
+  SoundFX.coin();
+  gameState.teams[teamIdx].score += pts;
+  saveState();
+  renderTeacherScoreboard();
+}
+
+function selectIsland(landId) {
+  if (!isLandUnlocked(landId)) {
+    SoundFX.wrong();
+    return;
+  }
+  SoundFX.click();
+  gameState.currentShipLand = landId;
+  saveState();
+
+  const land = CURRICULUM_LANDS[landId];
+  const ship = document.getElementById('ship-avatar');
+  ship.style.left = `${land.x}%`;
+  ship.style.top = `${land.y - 7}%`;
+
+  // Sail animation delay before opening island challenges
+  setTimeout(() => {
+    openLandChallenges(landId);
+  }, 650);
+}
+
+/**
+ * ============================================================================
+ * CHALLENGE ENGINE (6 INTERACTIVE CHALLENGE TYPES)
+ * ============================================================================
+ */
+function openLandChallenges(landId) {
+  activeLandId = landId;
+  activeChallengeIdx = 0;
+  document.getElementById('modal-challenge').classList.remove('hidden');
+  renderChallenge();
+}
+
+function closeChallengeModal() {
+  SoundFX.click();
+  stopTeacherTimer();
+  document.getElementById('modal-challenge').classList.add('hidden');
+  renderMap();
+}
+
+function renderChallenge() {
+  const land = CURRICULUM_LANDS[activeLandId];
+  const ch = land.challenges[activeChallengeIdx];
+  challengeAnswered = false;
+  userSelections = {};
+
+  // Header metadata
+  document.getElementById('ch-land-icon').textContent = land.icon;
+  document.getElementById('ch-land-title').textContent = `${land.code}: ${land.name}`;
+  document.getElementById('ch-marks-badge').textContent = `Module 4 Review • ${ch.marks}`;
+  document.getElementById('ch-question-text').textContent = ch.question;
+  document.getElementById('ch-progress-text').textContent = `Challenge ${activeChallengeIdx + 1} of ${land.challenges.length}`;
+  document.getElementById('count-spyglass').textContent = gameState.inventory.spyglass;
+
+  const typeNames = {
+    mcq: "Multiple Choice",
+    truefalse: "True / False Rapid Fire",
+    fill: "Fill-in-the-Blanks",
+    matching: "Matching Pairs",
+    drag_sort: "Drag & Drop Sorting",
+    drag_diagram: "Interactive Force Diagram",
+    scenario: "Case Scenario Analysis"
+  };
+  document.getElementById('ch-type-badge').textContent = typeNames[ch.type] || "Challenge";
+
+  // Progress Dots
+  const dotsWrap = document.getElementById('ch-progress-dots');
+  dotsWrap.innerHTML = '';
+  land.challenges.forEach((_, i) => {
+    const dot = document.createElement('span');
+    dot.className = `h-2.5 rounded-full transition-all ${
+      i === activeChallengeIdx ? 'w-7 bg-amber-800' : i < activeChallengeIdx ? 'w-2.5 bg-emerald-600' : 'w-2.5 bg-amber-800/25'
+    }`;
+    dotsWrap.appendChild(dot);
+  });
+
+  // Reset UI Boxes
+  document.getElementById('ch-hint-box').classList.add('hidden');
+  document.getElementById('ch-feedback-box').classList.add('hidden');
+  document.getElementById('btn-submit').classList.remove('hidden');
+  document.getElementById('btn-retry').classList.add('hidden');
+  document.getElementById('btn-next').classList.add('hidden');
+
+  // Teacher TV controls
+  const isTeacher = gameState.mode === 'teacher';
+  document.getElementById('teacher-challenge-controls').classList.toggle('hidden', !isTeacher);
+  document.getElementById('teacher-award-bar').classList.toggle('hidden', !isTeacher);
+  document.getElementById('btn-spyglass').classList.toggle('hidden', isTeacher || ch.type !== 'mcq');
+  stopTeacherTimer();
+  timerSeconds = 30;
+  document.getElementById('teacher-timer-val').textContent = '30s';
+
+  // Render Specific Interactive Widget
+  const area = document.getElementById('ch-interactive-area');
+  area.innerHTML = '';
+
+  if (ch.type === 'mcq') renderMCQ(ch, area);
+  else if (ch.type === 'truefalse') renderTrueFalse(ch, area);
+  else if (ch.type === 'fill') renderFillBlanks(ch, area);
+  else if (ch.type === 'matching') renderMatching(ch, area);
+  else if (ch.type === 'drag_sort') renderDragSort(ch, area);
+  else if (ch.type === 'drag_diagram') renderDragDiagram(ch, area);
+  else if (ch.type === 'scenario') renderScenario(ch, area);
+}
+
+/* ---------- 1. MULTIPLE CHOICE ---------- */
+function renderMCQ(ch, area) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+
+  ch.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = `mcq-opt-${idx}`;
+    btn.className = 'mcq-option text-left p-4 rounded-2xl bg-white/85 hover:bg-amber-100 border-2 border-amber-800/30 transition flex items-center gap-3 shadow-sm';
+    btn.onclick = () => {
+      if (challengeAnswered) return;
+      SoundFX.click();
+      userSelections.selectedIdx = idx;
+      document.querySelectorAll('.mcq-option').forEach(el => {
+        el.classList.remove('border-sky-600', 'bg-sky-100', 'ring-2', 'ring-sky-500');
+      });
+      btn.classList.add('border-sky-600', 'bg-sky-100', 'ring-2', 'ring-sky-500');
+    };
+    btn.innerHTML = `
+      <span class="w-8 h-8 rounded-xl bg-amber-800 text-amber-100 font-black text-sm flex items-center justify-center shrink-0">${letters[idx]}</span>
+      <span class="text-sm md:text-base font-bold text-slate-900">${opt}</span>
+    `;
+    grid.appendChild(btn);
+  });
+  area.appendChild(grid);
+}
+
+/* ---------- 2. TRUE / FALSE RAPID FIRE ---------- */
+function renderTrueFalse(ch, area) {
+  userSelections.tf = {};
+  const list = document.createElement('div');
+  list.className = 'space-y-2.5';
+
+  ch.statements.forEach((st, idx) => {
+    const row = document.createElement('div');
+    row.className = 'p-3.5 rounded-2xl bg-white/85 border-2 border-amber-800/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+    row.innerHTML = `
+      <p class="text-xs md:text-sm font-bold text-slate-900 flex-1">${idx + 1}. ${st.text}</p>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="tf-${idx}-true" onclick="selectTF(${idx}, true)" class="px-4 py-1.5 rounded-xl border-2 border-emerald-700/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 font-black text-xs transition">TRUE</button>
+        <button type="button" id="tf-${idx}-false" onclick="selectTF(${idx}, false)" class="px-4 py-1.5 rounded-xl border-2 border-red-700/40 bg-red-50 hover:bg-red-100 text-red-950 font-black text-xs transition">FALSE</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+  area.appendChild(list);
+}
+
+function selectTF(idx, val) {
+  if (challengeAnswered) return;
+  SoundFX.click();
+  userSelections.tf[idx] = val;
+  const tBtn = document.getElementById(`tf-${idx}-true`);
+  const fBtn = document.getElementById(`tf-${idx}-false`);
+  tBtn.className = val === true
+    ? 'px-4 py-1.5 rounded-xl border-2 border-emerald-700 bg-emerald-600 text-white font-black text-xs shadow'
+    : 'px-4 py-1.5 rounded-xl border-2 border-emerald-700/40 bg-emerald-50 text-emerald-950 font-black text-xs';
+  fBtn.className = val === false
+    ? 'px-4 py-1.5 rounded-xl border-2 border-red-700 bg-red-600 text-white font-black text-xs shadow'
+    : 'px-4 py-1.5 rounded-xl border-2 border-red-700/40 bg-red-50 text-red-950 font-black text-xs';
+}
+
+/* ---------- 3. FILL-IN-THE-BLANKS (CLICK WORD BANK OR TYPE) ---------- */
+function renderFillBlanks(ch, area) {
+  userSelections.blanks = {};
+  let activeBlankId = ch.sentences[0].blankId;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'space-y-3';
+
+  // Word Bank Pills
+  const bankDiv = document.createElement('div');
+  bankDiv.className = 'p-3 rounded-2xl bg-amber-900/10 border border-amber-800/30 flex flex-wrap items-center gap-2';
+  bankDiv.innerHTML = `<span class="text-xs font-black uppercase text-amber-950 mr-1">Word Bank (Click to fill selected blank):</span>`;
+
+  const shuffledBank = [...ch.wordBank].sort(() => Math.random() - 0.5);
+  shuffledBank.forEach(word => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'px-3 py-1 rounded-xl bg-amber-800 hover:bg-amber-700 text-amber-50 text-xs md:text-sm font-extrabold shadow-sm transition';
+    chip.textContent = word;
+    chip.onclick = () => {
+      if (challengeAnswered) return;
+      SoundFX.click();
+      const inputEl = document.getElementById(`blank-input-${activeBlankId}`);
+      if (inputEl) {
+        inputEl.value = word;
+        userSelections.blanks[activeBlankId] = word;
+        // Advance focus to next blank
+        const curIdx = ch.sentences.findIndex(s => s.blankId === activeBlankId);
+        if (curIdx >= 0 && curIdx + 1 < ch.sentences.length) {
+          activeBlankId = ch.sentences[curIdx + 1].blankId;
+          highlightActiveBlank(activeBlankId);
+        }
+      }
+    };
+    bankDiv.appendChild(chip);
+  });
+  wrapper.appendChild(bankDiv);
+
+  // Sentences List
+  const sentBox = document.createElement('div');
+  sentBox.className = 'p-4 rounded-2xl bg-white/85 border-2 border-amber-800/25 space-y-2.5 text-sm md:text-base font-bold text-slate-900';
+
+  ch.sentences.forEach(s => {
+    const line = document.createElement('div');
+    line.className = 'leading-relaxed';
+    line.innerHTML = `
+      <span>${s.before}</span>
+      <input type="text" id="blank-input-${s.blankId}" placeholder="type or click word..."
+        class="blank-field px-2.5 py-1 mx-1 w-36 md:w-44 rounded-lg border-2 border-amber-700/50 bg-amber-50 text-amber-950 font-black text-center focus:outline-none focus:border-sky-600" />
+      <span>${s.after}</span>
+    `;
+    sentBox.appendChild(line);
+  });
+  wrapper.appendChild(sentBox);
+  area.appendChild(wrapper);
+
+  function highlightActiveBlank(bId) {
+    document.querySelectorAll('.blank-field').forEach(el => el.classList.remove('ring-2', 'ring-sky-500'));
+    const target = document.getElementById(`blank-input-${bId}`);
+    if (target) target.classList.add('ring-2', 'ring-sky-500');
+  }
+
+  ch.sentences.forEach(s => {
+    const inp = document.getElementById(`blank-input-${s.blankId}`);
+    inp.addEventListener('focus', () => {
+      activeBlankId = s.blankId;
+      highlightActiveBlank(activeBlankId);
+    });
+    inp.addEventListener('input', (e) => {
+      userSelections.blanks[s.blankId] = e.target.value.trim();
+    });
+  });
+  highlightActiveBlank(activeBlankId);
+}
+
+/* ---------- 4. MATCHING PAIRS ---------- */
+function renderMatching(ch, area) {
+  userSelections.matches = {};
+  let selectedLeft = null;
+
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+
+  const leftCol = document.createElement('div');
+  leftCol.className = 'space-y-2';
+  leftCol.innerHTML = `<div class="text-xs font-black uppercase text-amber-950">1. Select Prompt:</div>`;
+
+  const rightCol = document.createElement('div');
+  rightCol.className = 'space-y-2';
+  rightCol.innerHTML = `<div class="text-xs font-black uppercase text-amber-950">2. Click Matching Scientific Explanation:</div>`;
+
+  const rightOptions = ch.pairs.map((p, i) => ({ text: p.right, origIdx: i })).sort(() => Math.random() - 0.5);
+
+  ch.pairs.forEach((p, idx) => {
+    const lBtn = document.createElement('button');
+    lBtn.type = 'button';
+    lBtn.id = `match-left-${idx}`;
+    lBtn.className = 'w-full text-left p-3 rounded-xl bg-white/90 border-2 border-amber-800/30 hover:border-sky-600 text-xs md:text-sm font-extrabold text-slate-900 transition flex items-center justify-between gap-2';
+    lBtn.innerHTML = `<span>${idx + 1}. ${p.left}</span><span id="match-badge-${idx}" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-black">Unpaired</span>`;
+    lBtn.onclick = () => {
+      if (challengeAnswered) return;
+      SoundFX.click();
+      selectedLeft = idx;
+      document.querySelectorAll('[id^="match-left-"]').forEach(el => el.classList.remove('ring-2', 'ring-sky-600', 'bg-sky-50'));
+      lBtn.classList.add('ring-2', 'ring-sky-600', 'bg-sky-50');
+    };
+    leftCol.appendChild(lBtn);
+  });
+
+  rightOptions.forEach((rObj, rDisplayIdx) => {
+    const letter = String.fromCharCode(65 + rDisplayIdx);
+    const rBtn = document.createElement('button');
+    rBtn.type = 'button';
+    rBtn.className = 'w-full text-left p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-700/35 text-xs md:text-sm font-bold text-slate-900 transition flex items-start gap-2.5';
+    rBtn.innerHTML = `<span class="px-2 py-0.5 rounded-md bg-amber-800 text-white font-black text-xs shrink-0">${letter}</span><span>${rObj.text}</span>`;
+    rBtn.onclick = () => {
+      if (challengeAnswered) return;
+      if (selectedLeft === null) {
+        // Auto-select first unpaired left item
+        const firstUnpaired = ch.pairs.findIndex((_, i) => userSelections.matches[i] === undefined);
+        selectedLeft = firstUnpaired >= 0 ? firstUnpaired : 0;
+      }
+      SoundFX.click();
+      userSelections.matches[selectedLeft] = rObj.origIdx;
+      const badge = document.getElementById(`match-badge-${selectedLeft}`);
+      badge.textContent = `Paired → ${letter}`;
+      badge.className = 'px-2 py-0.5 rounded bg-sky-700 text-white text-[10px] font-black';
+
+      // Advance selection to next unpaired
+      const nextUnpaired = ch.pairs.findIndex((_, i) => userSelections.matches[i] === undefined);
+      document.querySelectorAll('[id^="match-left-"]').forEach(el => el.classList.remove('ring-2', 'ring-sky-600', 'bg-sky-50'));
+      if (nextUnpaired >= 0) {
+        selectedLeft = nextUnpaired;
+        document.getElementById(`match-left-${nextUnpaired}`).classList.add('ring-2', 'ring-sky-600', 'bg-sky-50');
+      } else {
+        selectedLeft = null;
+      }
+    };
+    rightCol.appendChild(rBtn);
+  });
+
+  grid.appendChild(leftCol);
+  grid.appendChild(rightCol);
+  area.appendChild(grid);
+}
+
+/* ---------- 5. DRAG & DROP / TAP SORTING ---------- */
+function renderDragSort(ch, area) {
+  userSelections.sorted = {};
+  let selectedItemId = null;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'space-y-3';
+
+  // Source Pool
+  const pool = document.createElement('div');
+  pool.id = 'sort-pool';
+  pool.className = 'p-3 rounded-2xl bg-white/85 border-2 border-dashed border-amber-800/40 flex flex-wrap gap-2 min-h-[58px]';
+  pool.innerHTML = `<div class="w-full text-[11px] font-black uppercase text-amber-900/75">Drag cards (or tap a card then tap a category box below):</div>`;
+
+  const shuffledItems = [...ch.items].sort(() => Math.random() - 0.5);
+  shuffledItems.forEach(item => {
+    const card = document.createElement('div');
+    card.id = `sort-card-${item.id}`;
+    card.draggable = true;
+    card.className = 'sort-card cursor-grab active:cursor-grabbing px-3 py-2 rounded-xl bg-amber-800 text-amber-50 text-xs md:text-sm font-bold shadow hover:brightness-110 transition';
+    card.textContent = item.text;
+
+    card.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', item.id);
+    });
+    card.addEventListener('click', () => {
+      if (challengeAnswered) return;
+      SoundFX.click();
+      selectedItemId = item.id;
+      document.querySelectorAll('.sort-card').forEach(el => el.classList.remove('ring-4', 'ring-sky-400'));
+      card.classList.add('ring-4', 'ring-sky-400');
+    });
+    pool.appendChild(card);
+  });
+  wrapper.appendChild(pool);
+
+  // Target Buckets
+  const bucketsGrid = document.createElement('div');
+  bucketsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+
+  ch.buckets.forEach(b => {
+    const box = document.createElement('div');
+    box.id = `bucket-${b.id}`;
+    box.className = 'p-3.5 rounded-2xl bg-sky-950/10 border-2 border-sky-800/40 min-h-[120px] flex flex-col gap-2 transition';
+    box.innerHTML = `<div class="text-xs md:text-sm font-black text-sky-950 border-b border-sky-800/20 pb-1">${b.label}</div><div id="bucket-items-${b.id}" class="flex flex-col gap-1.5"></div>`;
+
+    box.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      box.classList.add('bg-sky-200/50');
+    });
+    box.addEventListener('dragleave', () => box.classList.remove('bg-sky-200/50'));
+    box.addEventListener('drop', (e) => {
+      e.preventDefault();
+      box.classList.remove('bg-sky-200/50');
+      const id = e.dataTransfer.getData('text/plain');
+      if (id) moveCardToBucket(id, b.id);
+    });
+    box.addEventListener('click', () => {
+      if (selectedItemId && !challengeAnswered) {
+        moveCardToBucket(selectedItemId, b.id);
+        selectedItemId = null;
+        document.querySelectorAll('.sort-card').forEach(el => el.classList.remove('ring-4', 'ring-sky-400'));
+      }
+    });
+    bucketsGrid.appendChild(box);
+  });
+
+  function moveCardToBucket(itemId, bucketId) {
+    SoundFX.click();
+    userSelections.sorted[itemId] = bucketId;
+    const card = document.getElementById(`sort-card-${itemId}`);
+    const targetList = document.getElementById(`bucket-items-${bucketId}`);
+    if (card && targetList) {
+      targetList.appendChild(card);
+    }
+  }
+
+  wrapper.appendChild(bucketsGrid);
+  area.appendChild(wrapper);
+}
+
+/* ---------- 6. INTERACTIVE FORCE DIAGRAM (BIKE RIDER & AIRPLANE) ---------- */
+function renderDragDiagram(ch, area) {
+  userSelections.diagram = {};
+  let selectedChipText = null;
+
+  const container = document.createElement('div');
+  container.className = 'grid grid-cols-1 lg:grid-cols-3 gap-4 items-center';
+
+  // Left: Draggable Force Arrow Labels
+  const bank = document.createElement('div');
+  bank.className = 'p-3.5 rounded-2xl bg-white/85 border-2 border-amber-800/30 space-y-2';
+  bank.innerHTML = `<div class="text-xs font-black uppercase text-amber-950">Force Labels (Drag or Click to Place):</div>`;
+
+  ch.choices.forEach((choiceText, idx) => {
+    const chip = document.createElement('div');
+    chip.id = `diag-chip-${idx}`;
+    chip.draggable = true;
+    chip.className = 'diag-chip cursor-grab p-2.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white text-xs md:text-sm font-extrabold shadow transition';
+    chip.textContent = `➔ ${choiceText}`;
+    chip.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', choiceText);
+    });
+    chip.addEventListener('click', () => {
+      if (challengeAnswered) return;
+      SoundFX.click();
+      selectedChipText = choiceText;
+      document.querySelectorAll('.diag-chip').forEach(el => el.classList.remove('ring-4', 'ring-amber-400'));
+      chip.classList.add('ring-4', 'ring-amber-400');
+    });
+    bank.appendChild(chip);
+  });
+
+  // Right (2 cols): Visual Force Diagram Canvas with Drop Targets
+  const diagramStage = document.createElement('div');
+  diagramStage.className = 'lg:col-span-2 p-4 rounded-2xl bg-sky-950 text-white border-2 border-sky-400/50 relative flex flex-col items-center justify-between min-h-[240px]';
+
+  const centerIllustration = ch.diagramType === 'bike'
+    ? `<div class="text-center my-1">
+         <div class="text-4xl md:text-5xl">🚴‍♂️</div>
+         <div class="text-[10px] font-bold text-amber-300 uppercase">Moving Forward ➔</div>
+       </div>`
+    : `<div class="text-center my-1">
+         <div class="text-4xl md:text-5xl">✈️</div>
+         <div class="text-[10px] font-bold text-amber-300 uppercase">Constant Speed ➔</div>
+       </div>`;
+
+  const topSlot = ch.slots.find(s => s.id === 'top');
+  const bottomSlot = ch.slots.find(s => s.id === 'bottom');
+  const leftSlot = ch.slots.find(s => s.id === 'left');
+  const rightSlot = ch.slots.find(s => s.id === 'right');
+
+  diagramStage.innerHTML = `
+    <!-- TOP ARROW -->
+    <div class="flex flex-col items-center">
+      ${topSlot.fixed
+        ? `<div class="px-3 py-1 rounded-lg bg-emerald-600/30 border border-emerald-400 text-emerald-200 text-xs font-extrabold">⬆ ${topSlot.label}</div>`
+        : `<div id="drop-slot-top" data-slot="top" class="diag-slot px-3 py-1.5 rounded-xl border-2 border-dashed border-amber-400 bg-slate-900/90 text-xs font-bold text-amber-200 cursor-pointer min-w-[170px] text-center">⬆ Drop Top Force</div>`
+      }
+      <div class="text-amber-400 font-black text-lg leading-none">↑</div>
+    </div>
+
+    <!-- MIDDLE ROW: LEFT ARROW - SUBJECT - RIGHT ARROW -->
+    <div class="w-full flex items-center justify-between gap-2 my-1">
+      <div class="flex items-center gap-1 flex-1 justify-end">
+        <div id="drop-slot-left" data-slot="left" class="diag-slot px-2.5 py-1.5 rounded-xl border-2 border-dashed border-amber-400 bg-slate-900/90 text-[11px] md:text-xs font-bold text-amber-200 cursor-pointer text-center min-w-[130px]">⬅ Drop Backward Force</div>
+        <span class="text-amber-400 font-black text-xl">←</span>
+      </div>
+
+      ${centerIllustration}
+
+      <div class="flex items-center gap-1 flex-1 justify-start">
+        <span class="text-amber-400 font-black text-xl">→</span>
+        <div id="drop-slot-right" data-slot="right" class="diag-slot px-2.5 py-1.5 rounded-xl border-2 border-dashed border-amber-400 bg-slate-900/90 text-[11px] md:text-xs font-bold text-amber-200 cursor-pointer text-center min-w-[130px]">Drop Forward Force ➡</div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ARROW -->
+    <div class="flex flex-col items-center">
+      <div class="text-amber-400 font-black text-lg leading-none">↓</div>
+      <div id="drop-slot-bottom" data-slot="bottom" class="diag-slot px-3 py-1.5 rounded-xl border-2 border-dashed border-amber-400 bg-slate-900/90 text-xs font-bold text-amber-200 cursor-pointer min-w-[170px] text-center">⬇ Drop Downward Force</div>
+    </div>
+  `;
+
+  container.appendChild(bank);
+  container.appendChild(diagramStage);
+  area.appendChild(container);
+
+  // Bind Drop & Click-to-Assign Events on Slots
+  diagramStage.querySelectorAll('.diag-slot').forEach(slotEl => {
+    const slotId = slotEl.getAttribute('data-slot');
+    slotEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      slotEl.classList.add('bg-amber-500/30');
+    });
+    slotEl.addEventListener('dragleave', () => slotEl.classList.remove('bg-amber-500/30'));
+    slotEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      slotEl.classList.remove('bg-amber-500/30');
+      const txt = e.dataTransfer.getData('text/plain');
+      if (txt) assignDiagramSlot(slotId, txt, slotEl);
+    });
+    slotEl.addEventListener('click', () => {
+      if (selectedChipText && !challengeAnswered) {
+        assignDiagramSlot(slotId, selectedChipText, slotEl);
+        selectedChipText = null;
+        document.querySelectorAll('.diag-chip').forEach(el => el.classList.remove('ring-4', 'ring-amber-400'));
+      }
+    });
+  });
+
+  function assignDiagramSlot(slotId, text, slotEl) {
+    SoundFX.click();
+    userSelections.diagram[slotId] = text;
+    slotEl.textContent = text;
+    slotEl.classList.remove('border-dashed', 'border-amber-400', 'text-amber-200');
+    slotEl.classList.add('border-solid', 'border-sky-400', 'bg-sky-800', 'text-white');
+  }
+}
+
+/* ---------- 7. MULTI-PART SCENARIO ANALYSIS ---------- */
+function renderScenario(ch, area) {
+  userSelections.scenario = {};
+  const list = document.createElement('div');
+  list.className = 'space-y-3';
+
+  ch.parts.forEach((part, pIdx) => {
+    const box = document.createElement('div');
+    box.className = 'p-3.5 rounded-2xl bg-white/85 border-2 border-amber-800/25';
+    box.innerHTML = `<div class="text-xs md:text-sm font-extrabold text-amber-950 mb-2">${part.prompt}</div>`;
+
+    const optsGrid = document.createElement('div');
+    optsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2';
+
+    part.options.forEach((optText, oIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = `scen-${pIdx}-opt-${oIdx}`;
+      btn.className = 'text-left p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-700/30 text-xs font-bold text-slate-900 transition';
+      btn.textContent = optText;
+      btn.onclick = () => {
+        if (challengeAnswered) return;
+        SoundFX.click();
+        userSelections.scenario[pIdx] = oIdx;
+        part.options.forEach((_, j) => {
+          const el = document.getElementById(`scen-${pIdx}-opt-${j}`);
+          el.classList.remove('border-sky-600', 'bg-sky-100', 'ring-2', 'ring-sky-500');
+        });
+        btn.classList.add('border-sky-600', 'bg-sky-100', 'ring-2', 'ring-sky-500');
+      };
+      optsGrid.appendChild(btn);
+    });
+
+    box.appendChild(optsGrid);
+    list.appendChild(box);
+  });
+
+  area.appendChild(list);
+}
+
+/**
+ * ============================================================================
+ * ANSWER EVALUATION, EXPLANATIONS, HINTS & POWER-UPS
+ * ============================================================================
+ */
+function submitCurrentChallenge() {
+  if (challengeAnswered) return;
+  const land = CURRICULUM_LANDS[activeLandId];
+  const ch = land.challenges[activeChallengeIdx];
+
+  let isCorrect = false;
+
+  if (ch.type === 'mcq') {
+    if (userSelections.selectedIdx === undefined) {
+      showTransientNotice("Please select an option (A, B, C, or D) first!");
+      return;
+    }
+    isCorrect = userSelections.selectedIdx === ch.correctIndex;
+    // Highlight options
+    ch.options.forEach((_, i) => {
+      const el = document.getElementById(`mcq-opt-${i}`);
+      if (i === ch.correctIndex) {
+        el.classList.add('!bg-emerald-200', '!border-emerald-700');
+      } else if (i === userSelections.selectedIdx && !isCorrect) {
+        el.classList.add('!bg-red-200', '!border-red-700');
+      }
+    });
+  } else if (ch.type === 'truefalse') {
+    if (Object.keys(userSelections.tf || {}).length < ch.statements.length) {
+      showTransientNotice("Please answer TRUE or FALSE for every statement!");
+      return;
+    }
+    isCorrect = ch.statements.every((st, idx) => userSelections.tf[idx] === st.answer);
+  } else if (ch.type === 'fill') {
+    isCorrect = ch.sentences.every(s => {
+      const val = (userSelections.blanks[s.blankId] || '').toLowerCase().trim();
+      return val === s.answer.toLowerCase();
+    });
+  } else if (ch.type === 'matching') {
+    if (Object.keys(userSelections.matches || {}).length < ch.pairs.length) {
+      showTransientNotice("Please pair all items on the left with their matching explanations!");
+      return;
+    }
+    isCorrect = ch.pairs.every((_, idx) => userSelections.matches[idx] === idx);
+  } else if (ch.type === 'drag_sort') {
+    if (Object.keys(userSelections.sorted || {}).length < ch.items.length) {
+      showTransientNotice("Please sort all scenario cards into the two category boxes!");
+      return;
+    }
+    isCorrect = ch.items.every(item => userSelections.sorted[item.id] === item.bucket);
+  } else if (ch.type === 'drag_diagram') {
+    const requiredSlots = ch.slots.filter(s => !s.fixed);
+    if (Object.keys(userSelections.diagram || {}).length < requiredSlots.length) {
+      showTransientNotice("Please place all force labels onto the diagram arrows!");
+      return;
+    }
+    isCorrect = requiredSlots.every(s => userSelections.diagram[s.id] === s.correctAnswer);
+  } else if (ch.type === 'scenario') {
+    if (Object.keys(userSelections.scenario || {}).length < ch.parts.length) {
+      showTransientNotice("Please answer every part of the case scenario!");
+      return;
+    }
+    isCorrect = ch.parts.every((p, idx) => userSelections.scenario[idx] === p.correct);
+  }
+
+  challengeAnswered = true;
+  stopTeacherTimer();
+
+  const fbBox = document.getElementById('ch-feedback-box');
+  const fbIcon = document.getElementById('ch-feedback-icon');
+  const fbTitle = document.getElementById('ch-feedback-title');
+  const fbExp = document.getElementById('ch-feedback-explanation');
+
+  fbBox.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-700', 'text-emerald-950', 'bg-red-100', 'border-red-700', 'text-red-950');
+
+  if (isCorrect) {
+    SoundFX.correct();
+    gameState.streak += 1;
+    const coinGain = 35 + (gameState.streak * 5);
+    const xpGain = 100;
+    if (gameState.mode === 'student') {
+      gameState.coins += coinGain;
+      gameState.xp += xpGain;
+    }
+    saveState();
+
+    fbBox.classList.add('bg-emerald-100', 'border-emerald-700', 'text-emerald-950');
+    fbIcon.textContent = '🎉';
+    fbTitle.textContent = gameState.mode === 'student'
+      ? `Brilliant! +${coinGain} Gold Coins & +${xpGain} XP (Streak x${gameState.streak})`
+      : `Correct! Well done Grade 7F!`;
+    fbExp.textContent = ch.explanation;
+
+    document.getElementById('btn-submit').classList.add('hidden');
+    document.getElementById('btn-retry').classList.add('hidden');
+    document.getElementById('btn-next').classList.remove('hidden');
+  } else {
+    SoundFX.wrong();
+    gameState.streak = 0;
+    if (gameState.mode === 'student' && gameState.inventory.shield > 0) {
+      gameState.inventory.shield -= 1;
+      gameState.coins += 25;
+    }
+    saveState();
+
+    fbBox.classList.add('bg-red-100', 'border-red-700', 'text-red-950');
+    fbIcon.textContent = '🧭';
+    fbTitle.textContent = 'Not quite! Review the scientific explanation below and try again:';
+    fbExp.textContent = ch.explanation;
+
+    document.getElementById('btn-submit').classList.add('hidden');
+    document.getElementById('btn-retry').classList.remove('hidden');
+    document.getElementById('btn-next').classList.remove('hidden');
+  }
+}
+
+function showTransientNotice(msg) {
+  SoundFX.wrong();
+  const fbBox = document.getElementById('ch-feedback-box');
+  fbBox.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-700', 'text-emerald-950');
+  fbBox.classList.add('bg-amber-200', 'border-amber-700', 'text-amber-950');
+  document.getElementById('ch-feedback-icon').textContent = '⚠️';
+  document.getElementById('ch-feedback-title').textContent = 'Action Needed';
+  document.getElementById('ch-feedback-explanation').textContent = msg;
+}
+
+function retryCurrentChallenge() {
+  SoundFX.click();
+  renderChallenge();
+}
+
+function nextChallenge() {
+  SoundFX.click();
+  const land = CURRICULUM_LANDS[activeLandId];
+  if (activeChallengeIdx + 1 < land.challenges.length) {
+    activeChallengeIdx += 1;
+    renderChallenge();
+  } else {
+    completeCurrentLand();
+  }
+}
+
+function completeCurrentLand() {
+  stopTeacherTimer();
+  document.getElementById('modal-challenge').classList.add('hidden');
+
+  const land = CURRICULUM_LANDS[activeLandId];
+  const firstTimeClear = !gameState.completedLands.includes(activeLandId);
+
+  if (firstTimeClear) {
+    gameState.completedLands.push(activeLandId);
+    if (gameState.mode === 'student') {
+      gameState.coins += 120;
+      gameState.xp += 250;
+    }
+  }
+  if (activeLandId + 1 > gameState.unlockedLand && activeLandId + 1 < CURRICULUM_LANDS.length) {
+    gameState.unlockedLand = activeLandId + 1;
+  }
+  saveState();
+
+  SoundFX.chest();
+  document.getElementById('vic-emoji').textContent = activeLandId === 5 ? '👑🏆✨' : `${land.badgeIcon}🧰✨`;
+  document.getElementById('vic-title').textContent = activeLandId === 5
+    ? 'THE GRAND KNOWLEDGE TREASURE IS YOURS!'
+    : `${land.name} Conquered!`;
+  document.getElementById('vic-subtitle').textContent = activeLandId === 5
+    ? 'Congratulations! You mastered all of Grade 7F Science Module 4!'
+    : `Treasure chest opened! ${activeLandId + 1 < CURRICULUM_LANDS.length ? CURRICULUM_LANDS[activeLandId + 1].name + ' is now unlocked!' : ''}`;
+  document.getElementById('vic-coins').textContent = firstTimeClear ? '+120 🪙' : '+30 🪙';
+  document.getElementById('vic-xp').textContent = firstTimeClear ? '+250 ⭐' : '+75 ⭐';
+  document.getElementById('vic-badge').textContent = `${land.badgeIcon} ${land.badgeName}`;
+
+  document.getElementById('modal-victory').classList.remove('hidden');
+}
+
+function closeVictoryModal() {
+  SoundFX.click();
+  document.getElementById('modal-victory').classList.add('hidden');
+  renderMap();
+}
+
+/**
+ * ============================================================================
+ * HINTS, SPYGLASS & TEACHER TV CONTROLS
+ * ============================================================================
+ */
+function useCompassHint() {
+  const land = CURRICULUM_LANDS[activeLandId];
+  const ch = land.challenges[activeChallengeIdx];
+
+  if (gameState.mode === 'student') {
+    if (gameState.inventory.hints <= 0) {
+      showTransientNotice("No Compass Hints left! Buy more in the Quartermaster's Shop on the map.");
+      return;
+    }
+    gameState.inventory.hints -= 1;
+    saveState();
+  }
+
+  SoundFX.coin();
+  document.getElementById('ch-hint-text').textContent = ch.hint;
+  document.getElementById('ch-hint-box').classList.remove('hidden');
+}
+
+function useSpyglass() {
+  const land = CURRICULUM_LANDS[activeLandId];
+  const ch = land.challenges[activeChallengeIdx];
+  if (ch.type !== 'mcq' || challengeAnswered) return;
+
+  if (gameState.inventory.spyglass <= 0) {
+    showTransientNotice("No Spyglasses left! Visit the Shop on the map to purchase one.");
+    return;
+  }
+
+  gameState.inventory.spyglass -= 1;
+  saveState();
+  document.getElementById('count-spyglass').textContent = gameState.inventory.spyglass;
+  SoundFX.coin();
+
+  let removed = 0;
+  ch.options.forEach((_, idx) => {
+    if (idx !== ch.correctIndex && removed < 2) {
+      const btn = document.getElementById(`mcq-opt-${idx}`);
+      if (btn) {
+        btn.style.opacity = '0.3';
+        btn.disabled = true;
+        removed++;
+      }
+    }
+  });
+}
+
+function toggleTeacherTimer() {
+  SoundFX.click();
+  if (timerRunning) {
+    stopTeacherTimer();
+    return;
+  }
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    timerSeconds -= 1;
+    document.getElementById('teacher-timer-val').textContent = `${timerSeconds}s`;
+    if (timerSeconds <= 0) {
+      stopTeacherTimer();
+      SoundFX.wrong();
+      document.getElementById('teacher-timer-val').textContent = "Time's Up!";
+    }
+  }, 1000);
+}
+
+function stopTeacherTimer() {
+  timerRunning = false;
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function teacherRevealAnswer() {
+  SoundFX.chest();
+  const land = CURRICULUM_LANDS[activeLandId];
+  const ch = land.challenges[activeChallengeIdx];
+  challengeAnswered = true;
+  stopTeacherTimer();
+
+  const fbBox = document.getElementById('ch-feedback-box');
+  fbBox.classList.remove('hidden', 'bg-red-100', 'border-red-700', 'text-red-950');
+  fbBox.classList.add('bg-emerald-100', 'border-emerald-700', 'text-emerald-950');
+  document.getElementById('ch-feedback-icon').textContent = '👁️';
+  document.getElementById('ch-feedback-title').textContent = 'Official Module 4 Answer & Explanation:';
+  document.getElementById('ch-feedback-explanation').textContent = ch.explanation;
+
+  if (ch.type === 'mcq') {
+    const el = document.getElementById(`mcq-opt-${ch.correctIndex}`);
+    if (el) el.classList.add('!bg-emerald-200', '!border-emerald-700');
+  }
+
+  document.getElementById('btn-submit').classList.add('hidden');
+  document.getElementById('btn-next').classList.remove('hidden');
+}
+
+/**
+ * ============================================================================
+ * SHOP & BADGES MODAL
+ * ============================================================================
+ */
+function openShopModal() {
+  SoundFX.click();
+  document.getElementById('shop-coins-display').textContent = gameState.coins;
+  const grid = document.getElementById('badges-grid');
+  grid.innerHTML = '';
+
+  CURRICULUM_LANDS.forEach((land, idx) => {
+    const earned = gameState.completedLands.includes(idx);
+    const card = document.createElement('div');
+    card.className = `p-3 rounded-2xl border-2 flex items-center gap-2.5 ${
+      earned ? 'bg-amber-100 border-amber-600' : 'bg-slate-200/70 border-slate-400/50 opacity-60'
+    }`;
+    card.innerHTML = `
+      <span class="text-2xl">${earned ? land.badgeIcon : '🔒'}</span>
+      <div>
+        <div class="text-xs font-black text-slate-900">${land.badgeName}</div>
+        <div class="text-[10px] font-bold text-slate-600">${land.name}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('modal-shop').classList.remove('hidden');
+}
+
+function closeShopModal() {
+  SoundFX.click();
+  document.getElementById('modal-shop').classList.add('hidden');
+  renderMap();
+}
+
+function buyItem(type, cost) {
+  if (gameState.coins < cost) {
+    SoundFX.wrong();
+    return;
+  }
+  SoundFX.coin();
+  gameState.coins -= cost;
+  if (type === 'hints') gameState.inventory.hints += 2;
+  if (type === 'spyglass') gameState.inventory.spyglass += 1;
+  if (type === 'shield') gameState.inventory.shield += 1;
+  saveState();
+  document.getElementById('shop-coins-display').textContent = gameState.coins;
+}
+
+/**
+ * ============================================================================
+ * ONE-CLICK STANDALONE OFFLINE HTML DOWNLOADER
+ * ============================================================================
+ */
+function downloadOfflineGame() {
+  SoundFX.click();
+  const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Quest_For_The_Knowledge_Treasure_Grade7F_Module4.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Initialize ambient canvas on window load
+window.onload = function () {
+  initOceanCanvas();
+};
+</script>
+</body>
+</html>
